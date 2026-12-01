@@ -104,158 +104,159 @@ function App() {
             // Close form
             setShowForm(false);
             setEditingPatient(null);
+        }
 
-    catch (error) {
-                console.error('Error saving patient:', error);
+        catch (error) {
+            console.error('Error saving patient:', error);
 
-                if (error.response) {
-                    console.error('Status:', error.response.status);
-                    console.error('Validation errors:', error.response.data);
+            if (error.response) {
+                console.error('Status:', error.response.status);
+                console.error('Validation errors:', error.response.data);
 
-                    alert(JSON.stringify(error.response.data, null, 2));
-                } else {
-                    console.error('Network error:', error.message);
-                    alert(error.message);
-                }
+                alert(JSON.stringify(error.response.data, null, 2));
+            } else {
+                console.error('Network error:', error.message);
+                alert(error.message);
             }
-        };
+        }
+    };
 
 
-        // Delete a patient
+    // Delete a patient
 
-        const handleDeletePatient = async (patientId) => {
+    const handleDeletePatient = async (patientId) => {
 
-            const confirmDelete = window.confirm(
-                'Are you sure you want to delete this patient?'
-            );
+        const confirmDelete = window.confirm(
+            'Are you sure you want to delete this patient?'
+        );
 
-            if (confirmDelete) {
+        if (confirmDelete) {
 
-                try {
+            try {
 
-                    // Send DELETE request to Django
-                    await api.delete(`patients/${patientId}/`);
+                // Send DELETE request to Django
+                await api.delete(`patients/${patientId}/`);
 
-                    // Update React state after successful deletion
-                    setPatients((previousPatients) =>
-                        previousPatients.filter(
-                            (patient) => patient.id !== patientId
-                        )
-                    );
+                // Update React state after successful deletion
+                setPatients((previousPatients) =>
+                    previousPatients.filter(
+                        (patient) => patient.id !== patientId
+                    )
+                );
 
-                    alert('Patient deleted successfully!');
+                alert('Patient deleted successfully!');
 
-                } catch (error) {
+            } catch (error) {
 
-                    console.error('Error deleting patient:', error);
+                console.error('Error deleting patient:', error);
 
-                    console.error('Server response:', error.response?.data);
+                console.error('Server response:', error.response?.data);
 
-                    alert('Failed to delete patient.');
-
-                }
+                alert('Failed to delete patient.');
 
             }
 
-        };
+        }
+
+    };
 
 
-        // Search and filter patients
-        const filteredPatients = patients.filter((patient) => {
+    // Search and filter patients
+    const filteredPatients = patients.filter((patient) => {
 
-            const search = searchTerm.toLowerCase();
-
-            return (
-                patient.name.toLowerCase().includes(search) ||
-                patient.email.toLowerCase().includes(search) ||
-                patient.contact_number.toLowerCase().includes(search) ||
-                patient.patient_id.toLowerCase().includes(search)
-            );
-
-        });
-
+        const search = searchTerm.toLowerCase();
 
         return (
+            patient.name.toLowerCase().includes(search) ||
+            patient.email.toLowerCase().includes(search) ||
+            patient.contact_number.toLowerCase().includes(search) ||
+            patient.patient_id.toLowerCase().includes(search)
+        );
 
-            <div className="container-fluid">
+    });
 
-                <div className="row">
 
-                    {/* SIDEBAR */}
-                    <div className="col-md-2 p-0">
-                        <Sidebar />
-                    </div>
+    return (
 
-                    {/* MAIN CONTENT */}
-                    <div className="col-md-10 main-content">
+        <div className="container-fluid">
 
-                        <Topbar />
+            <div className="row">
 
-                        {/* STATISTICS */}
-                        <div className="row g-3 mb-4">
+                {/* SIDEBAR */}
+                <div className="col-md-2 p-0">
+                    <Sidebar />
+                </div>
 
-                            <StatCard
-                                title="Appointments"
-                                count="04"
-                                icon="bi-calendar-check"
-                                color="primary"
-                            />
+                {/* MAIN CONTENT */}
+                <div className="col-md-10 main-content">
 
-                            <StatCard
-                                title="Medical Records"
-                                count="08"
-                                icon="bi-file-medical"
-                                color="success"
-                            />
+                    <Topbar />
 
-                            <StatCard
-                                title="Prescriptions"
-                                count="03"
-                                icon="bi-capsule"
-                                color="warning"
-                            />
+                    {/* STATISTICS */}
+                    <div className="row g-3 mb-4">
 
-                            <StatCard
-                                title="Pending Bills"
-                                count="02"
-                                icon="bi-wallet2"
-                                color="danger"
-                            />
-
-                        </div>
-
-                        {/* PATIENT PROFILE */}
-                        <PatientProfile />
-
-                        {/* PATIENT FORM */}
-                        {showForm && (
-                            <PatientForm
-                                key={editingPatient?.id || 'new-patient'}
-                                initialData={editingPatient}
-                                onSavePatient={handleSavePatient}
-                                onCancel={handleCloseForm}
-                            />
-                        )}
-
-                        {/* PATIENT TABLE */}
-                        <PatientTable
-                            patients={filteredPatients}
-                            onAddClick={handleShowForm}
-                            onEdit={handleEditPatient}
-                            onDelete={handleDeletePatient}
-                            searchTerm={searchTerm}
-                            onSearchChange={setSearchTerm}
+                        <StatCard
+                            title="Appointments"
+                            count="04"
+                            icon="bi-calendar-check"
+                            color="primary"
                         />
 
-                        <Footer />
+                        <StatCard
+                            title="Medical Records"
+                            count="08"
+                            icon="bi-file-medical"
+                            color="success"
+                        />
+
+                        <StatCard
+                            title="Prescriptions"
+                            count="03"
+                            icon="bi-capsule"
+                            color="warning"
+                        />
+
+                        <StatCard
+                            title="Pending Bills"
+                            count="02"
+                            icon="bi-wallet2"
+                            color="danger"
+                        />
 
                     </div>
+
+                    {/* PATIENT PROFILE */}
+                    <PatientProfile />
+
+                    {/* PATIENT FORM */}
+                    {showForm && (
+                        <PatientForm
+                            key={editingPatient?.id || 'new-patient'}
+                            initialData={editingPatient}
+                            onSavePatient={handleSavePatient}
+                            onCancel={handleCloseForm}
+                        />
+                    )}
+
+                    {/* PATIENT TABLE */}
+                    <PatientTable
+                        patients={filteredPatients}
+                        onAddClick={handleShowForm}
+                        onEdit={handleEditPatient}
+                        onDelete={handleDeletePatient}
+                        searchTerm={searchTerm}
+                        onSearchChange={setSearchTerm}
+                    />
+
+                    <Footer />
 
                 </div>
 
             </div>
-        );
 
-    }
+        </div>
+    );
 
-    export default App;
+}
+
+export default App;
