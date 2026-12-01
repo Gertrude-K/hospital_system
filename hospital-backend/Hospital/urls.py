@@ -19,5 +19,5 @@ from django.urls import path,include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('patients/',include("Patients.urls"))
+    path('',include("Patients.urls"))
 ]

@@ -17,10 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path,include
 from rest_framework.routers import DefaultRouter
-from . import views
+from Patients import views
+
 
 router = DefaultRouter()
-router.register(r'patients',views.PatientViewSet,basename='patient')
+router.register(r'patients', views.PatientViewSet, basename='patients')
 
 urlpatterns = [
    
@@ -34,7 +35,7 @@ urlpatterns = [
     path('patients/<int:pk>/edit/', views.patient_update, name='patient_update'),
     path('patients/<int:pk>/delete/', views.patient_delete, name='patient_delete'),
     path('make_payment/',views.make_payment,name='make_payment'),
-    path('', include(router.urls)),
+    path('api/', include(router.urls)),
    
   
 ]
