@@ -1,5 +1,5 @@
 
-function PatientTable({ patients, onAddClick }) {
+function PatientTable({ patients, onAddClick, onEdit, onDelete, onView}) {
 
     return (
         <div className="card table-card">
@@ -64,15 +64,24 @@ function PatientTable({ patients, onAddClick }) {
                                     </td>
 
                                     <td>
-                                        <button className="btn btn-sm btn-outline-info">
+                                        <button
+                                            className="btn btn-sm btn-outline-info me-1"
+                                            onClick={() => onView(patient)}
+                                        >
                                             <i className="bi bi-eye"></i>
                                         </button>
 
-                                        <button className="btn btn-sm btn-outline-primary ms-1">
+                                        <button
+                                            className="btn btn-sm btn-outline-primary ms-1"
+                                            onClick={() => onEdit(patient)}
+                                        >
                                             <i className="bi bi-pencil"></i>
                                         </button>
 
-                                        <button className="btn btn-sm btn-outline-danger ms-1">
+                                        <button
+                                            className="btn btn-sm btn-outline-danger ms-1"
+                                            onClick={() => onDelete(patient)}
+                                        >
                                             <i className="bi bi-trash"></i>
                                         </button>
                                     </td>

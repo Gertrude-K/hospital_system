@@ -14,11 +14,11 @@ class Patient(models.Model):
 
 
 class Payment(models.Model):
-    patient_name = models.CharField(default='', max_length=100)
+    patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
     contact_number = models.CharField(default='', max_length=20)
     amount = models.DecimalField(max_digits = 10, decimal_places=2)
     payment_date = models.DateTimeField(auto_now_add= True)
     transaction_id = models.CharField(max_length= 100,unique=True)
 
     def __str__(self):
-        return f"Payment {self.transaction_id} for {self.patient_name}"
+        return f"Payment {self.transaction_id} for {self.patient.name}"
