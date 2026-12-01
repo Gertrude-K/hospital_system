@@ -6,11 +6,11 @@ import Topbar from './components/Topbar';
 import StatCard from './components/StatCard';
 import Footer from './components/Footer';
 
-import PatientProfile from './components/patients/PatientProfile';
-import PatientTable from './components/patients/PatientTable';
-import PatientForm from './components/patients/PatientForm';
-import PatientDetailsModal from './components/patients/PatientDetailsModal';
-import DeleteConfirmation from './components/patients/DeleteConfirmation';
+import PatientProfile from './components/PatientProfile';
+import PatientTable from './components/PatientTable';
+import PatientForm from './components/PatientForm';
+import PatientDetailsModal from './components/PatientDetailsModal';
+import DeleteConfirmation from './components/DeleteConfirmation';
 
 import api from './services/api';
 
