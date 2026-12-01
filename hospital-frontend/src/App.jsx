@@ -4,182 +4,169 @@ import { useState, useEffect } from 'react';
 import Sidebar from './components/Sidebar';
 import Topbar from './components/Topbar';
 import StatCard from './components/StatCard';
-import PatientProfile from './components/PatientProfile';
-import PatientTable from './components/PatientTable';
-import PatientForm from './components/PatientForm';
 import Footer from './components/Footer';
+
+import PatientProfile from './components/patients/PatientProfile';
+import PatientTable from './components/patients/PatientTable';
+import PatientForm from './components/patients/PatientForm';
+import PatientDetailsModal from './components/patients/PatientDetailsModal';
+import DeleteConfirmation from './components/patients/DeleteConfirmation';
+
 import api from './services/api';
 
 function App() {
+    const [patients, setPatients] = useState([]);
 
-    // Initial patient records
-    const [patients, setPatients] = useState([
-
-    ]);
-
-    useEffect(() => {
-        api.get('patients/')
-            .then(response => {
-                setPatients(response.data);
-            })
-            .catch(error => {
-                console.error('Error fetching patients:', error);
-
-            });
-    }, []);
-
-    // Form visibility
-    const [showForm, setShowForm] = useState(false);
-
-    // Patient currently being edited
-    const [editingPatient, setEditingPatient] = useState(null);
-
-    // Search text
+    const [showLoading, setShowLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Open form for adding a new patient
-    const handleShowForm = () => {
-        setEditingPatient(null);
-        setShowForm(true);
+    // Modal management
+    const [activeModal, setActiveModal] = useState(null);
+    const [selectedPatient, setSelectedPatient] = useState(null);
+
+    // Fetch patients
+    useEffect(() => {
+        const fetchPatients = async () => {
+            try {
+                const response = await api.get('patients/');
+
+                // Supports both standard and paginated DRF responses
+                const data = response.data.results ?? response.data;
+
+                setPatients(data);
+            } catch (error) {
+                console.error('Error fetching patients:', error);
+            } finally {
+                setShowLoading(false);
+            }
+        };
+
+        fetchPatients();
+    }, []);
+
+    // Modal handlers
+    const handleAddPatient = () => {
+        setSelectedPatient(null);
+        setActiveModal('add');
     };
 
-    // Close form
-    const handleCloseForm = () => {
-        setShowForm(false);
-        setEditingPatient(null);
+    const handleViewPatient = (patient) => {
+        setSelectedPatient(patient);
+        setActiveModal('view');
     };
 
-    // Open form for editing
     const handleEditPatient = (patient) => {
-        setEditingPatient(patient);
-        setShowForm(true);
+        setSelectedPatient(patient);
+        setActiveModal('edit');
     };
 
-    // Save a new patient or update an existing patient
+    const handleDeletePatient = (patient) => {
+        setSelectedPatient(patient);
+        setActiveModal('delete');
+    };
 
+    const handleCloseModal = () => {
+        setActiveModal(null);
+        setSelectedPatient(null);
+    };
 
-
-
+    // Create or update patient
     const handleSavePatient = async (patientData) => {
-
         try {
-
-            if (editingPatient) {
-
-                // UPDATE EXISTING PATIENT
+            if (activeModal === 'edit') {
                 const response = await api.put(
-                    `patients/${editingPatient.id}/`,
+                    `patients/${selectedPatient.id}/`,
                     patientData
                 );
 
-                // Update React state
                 setPatients((previousPatients) =>
                     previousPatients.map((patient) =>
-                        patient.id === editingPatient.id
+                        patient.id === selectedPatient.id
                             ? response.data
                             : patient
                     )
                 );
 
                 alert('Patient updated successfully!');
-
             } else {
-
-                // CREATE NEW PATIENT
                 const response = await api.post(
                     'patients/',
                     patientData
                 );
 
-                // Update React state
                 setPatients((previousPatients) => [
                     ...previousPatients,
                     response.data
                 ]);
 
                 alert('Patient registered successfully!');
-
             }
 
-            // Close form
-            setShowForm(false);
-            setEditingPatient(null);
-        }
+            handleCloseModal();
 
-        catch (error) {
+        } catch (error) {
             console.error('Error saving patient:', error);
 
             if (error.response) {
-                console.error('Status:', error.response.status);
-                console.error('Validation errors:', error.response.data);
-
-                alert(JSON.stringify(error.response.data, null, 2));
-            } else {
-                console.error('Network error:', error.message);
-                alert(error.message);
-            }
-        }
-    };
-
-
-    // Delete a patient
-
-    const handleDeletePatient = async (patientId) => {
-
-        const confirmDelete = window.confirm(
-            'Are you sure you want to delete this patient?'
-        );
-
-        if (confirmDelete) {
-
-            try {
-
-                // Send DELETE request to Django
-                await api.delete(`patients/${patientId}/`);
-
-                // Update React state after successful deletion
-                setPatients((previousPatients) =>
-                    previousPatients.filter(
-                        (patient) => patient.id !== patientId
-                    )
+                console.error(
+                    'Validation errors:',
+                    error.response.data
                 );
 
-                alert('Patient deleted successfully!');
-
-            } catch (error) {
-
-                console.error('Error deleting patient:', error);
-
-                console.error('Server response:', error.response?.data);
-
-                alert('Failed to delete patient.');
-
+                alert(
+                    JSON.stringify(error.response.data, null, 2)
+                );
+            } else {
+                alert('Unable to connect to the server.');
             }
-
         }
-
     };
 
+    // Delete patient
+    const handleConfirmDelete = async () => {
+        if (!selectedPatient) return;
 
-    // Search and filter patients
+        try {
+            await api.delete(
+                `patients/${selectedPatient.id}/`
+            );
+
+            setPatients((previousPatients) =>
+                previousPatients.filter(
+                    (patient) => patient.id !== selectedPatient.id
+                )
+            );
+
+            alert('Patient deleted successfully!');
+
+            handleCloseModal();
+
+        } catch (error) {
+            console.error('Error deleting patient:', error);
+
+            console.error(
+                'Server response:',
+                error.response?.data
+            );
+
+            alert('Failed to delete patient.');
+        }
+    };
+
+    // Search patients
     const filteredPatients = patients.filter((patient) => {
-
         const search = searchTerm.toLowerCase();
 
         return (
-            patient.name.toLowerCase().includes(search) ||
-            patient.email.toLowerCase().includes(search) ||
-            patient.contact_number.toLowerCase().includes(search) ||
-            patient.patient_id.toLowerCase().includes(search)
+            String(patient.name ?? '').toLowerCase().includes(search) ||
+            String(patient.email ?? '').toLowerCase().includes(search) ||
+            String(patient.contact_number ?? '').toLowerCase().includes(search) ||
+            String(patient.patient_id ?? '').toLowerCase().includes(search)
         );
-
     });
 
-
     return (
-
         <div className="container-fluid">
-
             <div className="row">
 
                 {/* SIDEBAR */}
@@ -228,35 +215,71 @@ function App() {
                     {/* PATIENT PROFILE */}
                     <PatientProfile />
 
-                    {/* PATIENT FORM */}
-                    {showForm && (
-                        <PatientForm
-                            key={editingPatient?.id || 'new-patient'}
-                            initialData={editingPatient}
-                            onSavePatient={handleSavePatient}
-                            onCancel={handleCloseForm}
+                    {/* PATIENT TABLE */}
+                    {showLoading ? (
+                        <div className="text-center py-5">
+                            <div
+                                className="spinner-border text-primary"
+                                role="status"
+                            />
+                            <p className="text-muted mt-2">
+                                Loading patients...
+                            </p>
+                        </div>
+                    ) : (
+                        <PatientTable
+                            patients={filteredPatients}
+                            onAddClick={handleAddPatient}
+                            onView={handleViewPatient}
+                            onEdit={handleEditPatient}
+                            onDelete={handleDeletePatient}
+                            searchTerm={searchTerm}
+                            onSearchChange={setSearchTerm}
                         />
                     )}
-
-                    {/* PATIENT TABLE */}
-                    <PatientTable
-                        patients={filteredPatients}
-                        onAddClick={handleShowForm}
-                        onEdit={handleEditPatient}
-                        onDelete={handleDeletePatient}
-                        searchTerm={searchTerm}
-                        onSearchChange={setSearchTerm}
-                    />
 
                     <Footer />
 
                 </div>
-
             </div>
+
+            {/* ADD PATIENT MODAL */}
+            {activeModal === 'add' && (
+                <PatientForm
+                    onSavePatient={handleSavePatient}
+                    onCancel={handleCloseModal}
+                />
+            )}
+
+            {/* EDIT PATIENT MODAL */}
+            {activeModal === 'edit' && (
+                <PatientForm
+                    initialData={selectedPatient}
+                    onSavePatient={handleSavePatient}
+                    onCancel={handleCloseModal}
+                />
+            )}
+
+            {/* VIEW PATIENT MODAL */}
+            {activeModal === 'view' && (
+                <PatientDetailsModal
+                    patient={selectedPatient}
+                    onClose={handleCloseModal}
+                    onEdit={handleEditPatient}
+                />
+            )}
+
+            {/* DELETE CONFIRMATION MODAL */}
+            {activeModal === 'delete' && (
+                <DeleteConfirmation
+                    patient={selectedPatient}
+                    onConfirm={handleConfirmDelete}
+                    onCancel={handleCloseModal}
+                />
+            )}
 
         </div>
     );
-
 }
 
 export default App;
