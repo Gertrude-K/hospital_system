@@ -1,5 +1,13 @@
 
-function PatientTable({ patients, onAddClick, onEdit, onDelete, onView}) {
+function PatientTable({
+    patients,
+    onAddClick,
+    onEdit,
+    onDelete,
+    onView,
+    searchTerm,
+    onSearchChange
+}) {
 
     return (
         <div className="card table-card">
@@ -22,15 +30,33 @@ function PatientTable({ patients, onAddClick, onEdit, onDelete, onView}) {
                         className="btn btn-primary"
                         onClick={onAddClick}
                     >
-                        <i className="bi bi-plus-circle me-1"></i>
+                        <i className="bi bi-plus-circle me-1" />
                         Add Patient
                     </button>
 
                 </div>
 
+                {/* SEARCH */}
+                <div className="mb-3">
+                    <div className="input-group">
+                        <span className="input-group-text bg-white">
+                            <i className="bi bi-search" />
+                        </span>
+
+                        <input
+                            type="search"
+                            className="form-control"
+                            placeholder="Search by name, ID, email or phone..."
+                            value={searchTerm}
+                            onChange={(e) => onSearchChange(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                {/* PATIENT TABLE */}
                 <div className="table-responsive">
 
-                    <table className="table table-hover">
+                    <table className="table table-hover align-middle">
 
                         <thead>
                             <tr>
@@ -45,50 +71,79 @@ function PatientTable({ patients, onAddClick, onEdit, onDelete, onView}) {
 
                         <tbody>
 
-                            {patients.map((patient) => (
+                            {patients.length > 0 ? (
 
-                                <tr key={patient.id}>
+                                patients.map((patient) => (
 
-                                    <td>{patient.id}</td>
+                                    <tr key={patient.id}>
 
-                                    <td>{patient.fullName}</td>
+                                        <td>{patient.patient_id}</td>
 
-                                    <td>{patient.email}</td>
+                                        <td className="fw-semibold">
+                                            {patient.name}
+                                        </td>
 
-                                    <td>{patient.phone}</td>
+                                        <td>{patient.email}</td>
 
-                                    <td>
-                                        <span className="badge bg-success">
-                                            Active
-                                        </span>
+                                        <td>{patient.contact_number}</td>
+
+                                        <td>
+                                            <span className="badge bg-success">
+                                                Active
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            <div className="d-flex gap-1">
+
+                                                <button
+                                                    className="btn btn-sm btn-outline-info"
+                                                    onClick={() => onView(patient)}
+                                                    title="View patient"
+                                                    aria-label={`View ${patient.name}`}
+                                                >
+                                                    <i className="bi bi-eye" />
+                                                </button>
+
+                                                <button
+                                                    className="btn btn-sm btn-outline-primary"
+                                                    onClick={() => onEdit(patient)}
+                                                    title="Edit patient"
+                                                    aria-label={`Edit ${patient.name}`}
+                                                >
+                                                    <i className="bi bi-pencil" />
+                                                </button>
+
+                                                <button
+                                                    className="btn btn-sm btn-outline-danger"
+                                                    onClick={() => onDelete(patient)}
+                                                    title="Delete patient"
+                                                    aria-label={`Delete ${patient.name}`}
+                                                >
+                                                    <i className="bi bi-trash" />
+                                                </button>
+
+                                            </div>
+                                        </td>
+
+                                    </tr>
+
+                                ))
+
+                            ) : (
+
+                                <tr>
+                                    <td
+                                        colSpan="6"
+                                        className="text-center text-muted py-4"
+                                    >
+                                        {searchTerm
+                                            ? 'No patients match your search.'
+                                            : 'No patient records available.'}
                                     </td>
-
-                                    <td>
-                                        <button
-                                            className="btn btn-sm btn-outline-info me-1"
-                                            onClick={() => onView(patient)}
-                                        >
-                                            <i className="bi bi-eye"></i>
-                                        </button>
-
-                                        <button
-                                            className="btn btn-sm btn-outline-primary ms-1"
-                                            onClick={() => onEdit(patient)}
-                                        >
-                                            <i className="bi bi-pencil"></i>
-                                        </button>
-
-                                        <button
-                                            className="btn btn-sm btn-outline-danger ms-1"
-                                            onClick={() => onDelete(patient)}
-                                        >
-                                            <i className="bi bi-trash"></i>
-                                        </button>
-                                    </td>
-
                                 </tr>
 
-                            ))}
+                            )}
 
                         </tbody>
 
@@ -97,7 +152,6 @@ function PatientTable({ patients, onAddClick, onEdit, onDelete, onView}) {
                 </div>
 
             </div>
-
         </div>
     );
 }
