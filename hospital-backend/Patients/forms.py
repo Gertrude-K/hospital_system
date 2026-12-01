@@ -5,7 +5,7 @@ from .models import Patient
 class PatientForm(forms.ModelForm):
     class Meta:
         model = Patient
-        fields = ['patient_id', 'name', 'email', 'phone']
+        fields = ['patient_id', 'name', 'age', 'gender', 'contact_number', 'email', 'address']
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
